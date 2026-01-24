@@ -86,3 +86,13 @@ curl -X POST "http://0.0.0.0:8000/search" \
         - `rag.py`: Encapsulates all logic for document processing, embedding, and searching.
 - **Type Safety:** The Python code uses type hints for clarity and robustness.
 - **On-Demand Indexing:** The RAG server creates a library's vector store only when it's first queried, making it efficient to start and manage.
+
+## Acknowledgments
+
+Special thanks to the following sources for providing public lists of llms.txt documentation endpoints:
+
+- [llms-txt-hub](https://github.com/thedaviddias/llms-txt-hub)
+- [llmstxt.site](https://llmstxt.site/)
+- [directory.llmstxt.cloud](https://directory.llmstxt.cloud/)
+
+These resources make it possible to discover and aggregate LLM-friendly documentation across the web.
