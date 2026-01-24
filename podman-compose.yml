@@ -9,15 +9,15 @@ services:
     image: instructions-init:latest
     volumes:
       - type: bind
-        source: .
-        target: /work
-        bind:
-          options: ["rw", "Z"]
-      - type: bind
         source: ./llm-docs
         target: /work/llm-docs
         bind:
           options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./libraries.json
+        target: /work/libraries.json
+        bind:
+          options: ["rw", "Z"]
     command: ["/bin/sh", "-c", "python merge_sources.py && python fetch_docs.py"]
     restart: 'no'
 

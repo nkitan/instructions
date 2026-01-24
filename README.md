@@ -112,13 +112,15 @@ podman-compose -f podman-compose.yml run --rm init
 
 Security & unprivileged init container
 
-- The `init` container now runs as an unprivileged user (UID 10001) to reduce risk during network fetches and writes. The init image checks that `/work` and `/work/llm-docs` are writable by that user before starting.
-- On the host, ensure `llm-docs` is writable by UID 10001 (one of the following):
-  - chown the folder: `sudo chown -R 10001:10001 ./llm-docs`
-  - run the container with user mapping (if necessary)
+- The `init` container runs as an unprivileged user (UID 10001) to reduce risk during network fetches and writes. To minimize required host permissions, the `init` service mounts **only** `./llm-docs` and `./libraries.json` (not the full project root), so only those two paths must be writable by the init user.
 
-If the init container fails with a permissions error, apply one of the above host fixes and re-run the init job.
+- On the host, ensure `llm-docs` and `libraries.json` are writable by UID 10001 (one of the following):
+  - chown the folders/files: `sudo chown -R 10001:10001 ./llm-docs && sudo chown 10001:10001 ./libraries.json`
+  - grant ACL write for UID 10001: `sudo setfacl -R -m u:10001:rwx ./llm-docs && sudo setfacl -m u:10001:rw ./libraries.json`
 
+- The init image will refuse to run if it cannot write to `/work/llm-docs` or `/work/libraries.json` to avoid silent failures and accidental root-owned files.
+
+If the init container fails with a permissions error, apply one of the above host fixes and re-run the init job (e.g., `./run.sh init`).
 Security note: mount `llm-docs` with `noexec` on the host
 
 - For safety, it's recommended to bind-mount `llm-docs` with `noexec` so files written there cannot be executed directly on the host. The provided `podman-compose.yml` uses bind options to request `noexec` on the `llm-docs` and the server enforces non-executable permissions on files at startup.
