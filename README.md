@@ -1,6 +1,6 @@
-# Podlab
+# Instructions
 
-Podlab is a documentation system designed to provide an AI agent with a reliable, locally-hosted "source of truth" for various technical libraries. It ensures that the AI's responses are based on up-to-date and accurate information by using a Retrieval-Augmented Generation (RAG) pipeline.
+Instructions is a documentation system designed to provide an AI agent with a reliable, locally-hosted "source of truth" for various technical libraries. It ensures that the AI's responses are based on up-to-date and accurate information by using a Retrieval-Augmented Generation (RAG) pipeline.
 
 ## Architecture
 
