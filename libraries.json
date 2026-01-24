@@ -1,0 +1,67 @@
+{
+  "libraries": [
+    {
+      "name": "nextjs",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://nextjs.org/docs/llms.txt",
+            "https://nextjs.org/docs/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fastapi",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": ["https://fastapi.tiangolo.com/llms.txt"]
+        },
+        {
+          "type": "github_folder",
+          "repo": "https://github.com/FastAPI/FastAPI",
+          "folders": ["docs/en/docs", "docs_src"],
+          "rename_map": {
+            "docs/en/docs": "docs",
+            "docs_src": "examples"
+          }
+        }
+      ]
+    },
+    {
+      "name": "shadcn",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": ["https://ui.shadcn.com/llms.txt"]
+        }
+      ]
+    },
+    {
+      "name": "supabase",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://supabase.com/llms.txt",
+            "https://supabase.com/llms/guides.txt",
+            "https://supabase.com/llms/js.txt",
+            "https://supabase.com/llms/py.txt",
+            "https://supabase.com/llms/cli.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "drizzle",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": ["https://orm.drizzle.team/llms.txt"]
+        }
+      ]
+    }
+  ]
+}
