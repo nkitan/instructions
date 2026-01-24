@@ -12,7 +12,7 @@ The project consists of two main components:
 
 ## Getting Started
 
-Follow these steps to set up and run the Podlab system.
+Follow these steps to set up and run the instructions system.
 
 ### Prerequisites
 
