@@ -1454,11 +1454,11 @@
         {
           "type": "llms_txt",
           "urls": [
-            "https://huggingface-projects-docs-llms-txt.hf.space/transformers/llms.txt",
             "https://huggingface-projects-docs-llms-txt.hf.space/diffusers/llms.txt",
             "https://huggingface-projects-docs-llms-txt.hf.space/hub/llms.txt",
             "https://huggingface-projects-docs-llms-txt.hf.space/accelerate/llms.txt",
-            "https://huggingface-projects-docs-llms-txt.hf.space/huggingface_hub/llms.txt"
+            "https://huggingface-projects-docs-llms-txt.hf.space/huggingface_hub/llms.txt",
+            "https://huggingface-projects-docs-llms-txt.hf.space/transformers/llms.txt"
           ]
         }
       ]
@@ -5818,11 +5818,11 @@
         {
           "type": "llms_txt",
           "urls": [
-            "https://huggingface-projects-docs-llms-txt.hf.space/diffusers/llms.txt",
             "https://huggingface-projects-docs-llms-txt.hf.space/hub/llms.txt",
-            "https://huggingface-projects-docs-llms-txt.hf.space/accelerate/llms.txt",
             "https://huggingface-projects-docs-llms-txt.hf.space/huggingface_hub/llms.txt",
-            "https://huggingface-projects-docs-llms-txt.hf.space/transformers/llms.txt"
+            "https://huggingface-projects-docs-llms-txt.hf.space/transformers/llms.txt",
+            "https://huggingface-projects-docs-llms-txt.hf.space/accelerate/llms.txt",
+            "https://huggingface-projects-docs-llms-txt.hf.space/diffusers/llms.txt"
           ]
         }
       ]
@@ -26434,8 +26434,8 @@
         {
           "type": "llms_txt",
           "urls": [
-            "appzung.com/llms.txt",
             "323",
+            "appzung.com/llms.txt",
             "https://appzung.com/llms.txt"
           ]
         }
@@ -27503,15 +27503,15 @@
           "type": "llms_txt",
           "urls": [
             "808972",
-            "huggingface-projects-docs-llms-txt.hf.space/hub/llms.txt",
-            "210058",
             "huggingface-projects-docs-llms-txt.hf.space/transformers/llms.txt",
-            "71931",
-            "huggingface-projects-docs-llms-txt.hf.space/accelerate/llms.txt",
-            "81948",
-            "381810",
             "huggingface-projects-docs-llms-txt.hf.space/diffusers/llms.txt",
-            "huggingface-projects-docs-llms-txt.hf.space/huggingface_hub/llms.txt"
+            "71931",
+            "81948",
+            "huggingface-projects-docs-llms-txt.hf.space/accelerate/llms.txt",
+            "huggingface-projects-docs-llms-txt.hf.space/huggingface_hub/llms.txt",
+            "huggingface-projects-docs-llms-txt.hf.space/hub/llms.txt",
+            "381810",
+            "210058"
           ]
         }
       ]

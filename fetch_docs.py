@@ -44,22 +44,64 @@ class DocFetcher:
             print(f"❌ Syntax Error: {CONFIG_FILE} is not valid JSON.")
             return []
 
+    def _is_text_response(self, response, url: str) -> bool:
+        """Return True if response should be considered a text file we want to save.
+
+        Rules:
+        - Prefer explicit .txt or .md extensions in the URL
+        - Accept responses whose Content-Type starts with 'text/' but reject 'text/html'
+        - Reject very large responses and binary-looking content (contains NUL)
+        """
+        url_lower = url.lower()
+        if url_lower.endswith('.txt') or url_lower.endswith('.md'):
+            return True
+
+        ctype = response.headers.get('content-type', '')
+        if ctype:
+            ctype = ctype.split(';', 1)[0].strip().lower()
+            if ctype.startswith('text/') and ctype != 'text/html':
+                return True
+            return False
+
+        # Fallback: a quick binary check on the first chunk
+        snippet = response.content[:4096]
+        if b'\x00' in snippet:
+            return False
+        return True
+
+    def _sanitize_write(self, path: Path, text: str):
+        # Ensure parent exists and write atomically
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        # Ensure file is not executable and is world-readable, owner-writable
+        try:
+            path.chmod(0o644)
+        except Exception:
+            pass
+
     def download_file(self, url: str, dest_path: Path):
-        """Failsafe download: creates parent folders immediately before writing."""
-        if url in self.visited_urls: return
-        
+        """Failsafe download: creates parent folders immediately before writing.
+
+        Only saves plain-text files: .txt/.md or responses with text/* (excluding HTML).
+        Also sanitizes file permissions to avoid any file being executable inside `llm-docs`.
+        """
+        if url in self.visited_urls:
+            return
+
         try:
             response = self.client.get(url)
             if response.status_code == 404:
                 print(f"    [!] 404 - Skipping: {url}")
                 return
             response.raise_for_status()
-            
+
+            if not self._is_text_response(response, url):
+                print(f"    [!] Skipping non-text resource: {url} (content-type={response.headers.get('content-type')})")
+                return
+
             # ATOMIC DIRECTORY CREATION: 
             # Ensures llm-docs/library-name/ exists before file write
-            dest_path.parent.mkdir(parents=True, exist_ok=True)
-            
-            dest_path.write_text(response.text, encoding="utf-8")
+            self._sanitize_write(dest_path, response.text)
             self.visited_urls.add(url)
             print(f"    [↓] Saved: {dest_path.name}")
         except httpx.ReadTimeout:
@@ -68,7 +110,11 @@ class DocFetcher:
             print(f"    [!] Download failed for {url}: {e}")
 
     def process_llms_txt(self, url: str, target_dir: Path):
-        """Processes index files and recursively fetches linked content."""
+        """Processes index files and recursively fetches linked content.
+
+        The index file itself is only saved if it is text. Linked resources are
+        processed only when they look like text files (.txt/.md or text/*).
+        """
         if url in self.visited_urls: return
         print(f"    [→] Indexing: {url}")
         
@@ -81,11 +127,18 @@ class DocFetcher:
             content = response.text
             self.visited_urls.add(url)
 
-            # Save the index itself
+            # Save the index itself only if textual
             idx_name = urlparse(url).path.split('/')[-1] or "llms-index.txt"
-            (target_dir / idx_name).write_text(content, encoding="utf-8")
+            if 'text/html' in response.headers.get('content-type', '').lower():
+                print(f"    [!] Skipping HTML index: {url}")
+            else:
+                (target_dir / idx_name).write_text(content, encoding="utf-8")
+                try:
+                    (target_dir / idx_name).chmod(0o644)
+                except Exception:
+                    pass
 
-            # Extract linked documentation
+            # Extract linked documentation (only .txt and .md links)
             links = re.findall(r'\[.*?\]\((https?://.*?\.txt|https?://.*?\.md)\)', content)
             raw_urls = re.findall(r'(https?://[^\s]+\.(?:txt|md))', content)
             

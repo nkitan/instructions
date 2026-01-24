@@ -1,0 +1,30 @@
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+WORKDIR /work
+
+# Install system deps used by fetch/merge scripts
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create an unprivileged user (fixed uid to make host mapping sane)
+# Use UID 10001 to avoid clashing with common system UIDs
+RUN useradd --create-home --uid 10001 --shell /bin/bash appuser || true
+
+# Copy only the scripts (keeps image small)
+COPY merge_sources.py fetch_docs.py libraries.json /work/
+COPY init-entrypoint.sh /usr/local/bin/init-entrypoint.sh
+RUN chmod +x /usr/local/bin/init-entrypoint.sh
+
+# Install Python deps needed to run the sync scripts
+RUN pip install --no-cache-dir httpx beautifulsoup4
+
+# Use non-root user for safety
+USER appuser
+
+# Default entrypoint will verify write access and then run merge+fetch
+ENTRYPOINT ["/usr/local/bin/init-entrypoint.sh"]
+CMD ["/bin/sh", "-c", "python merge_sources.py && python fetch_docs.py && echo 'Init sync completed.'"]

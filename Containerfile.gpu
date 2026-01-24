@@ -1,0 +1,31 @@
+# GPU-enabled image for embedding/indexing (optional)
+# NOTE: Base image may be changed to a different tag depending on host GPU drivers.
+# For older GPUs such as a GTX 1050Ti (compute capability 6.1) use a CUDA 11.x runtime.
+# This image uses a PyTorch runtime built with CUDA 11.7 which is compatible with Pascal GPUs.
+FROM pytorch/pytorch:2.1.0-cuda11.7-cudnn8-runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# Install system deps
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy project and install Python deps (we prefer using already-present GPU torchvision/torch)
+COPY . /app
+
+RUN pip install --upgrade pip setuptools wheel
+# Only install minimal deps; torch is already in the base image
+RUN pip install --no-cache-dir sentence-transformers lancedb pyarrow ddgs httpx beautifulsoup4
+
+# Use a non-root user by default
+RUN useradd --create-home --shell /bin/bash appuser \
+    && chown -R appuser:appuser /app
+USER appuser
+
+EXPOSE 8000
+
+ENTRYPOINT ["/bin/sh", "-c", "python -m mcp_server.db --no-fetch && uvicorn mcp_server.main:app --host 0.0.0.0 --port 8000"]

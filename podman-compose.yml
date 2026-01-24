@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  # Init service: run once to merge sources and fetch docs. Mounts project into /work
+  init:
+    build:
+      context: .
+      dockerfile: Containerfile.init
+    image: instructions-init:latest
+    volumes:
+      - type: bind
+        source: .
+        target: /work
+        bind:
+          options: ["rw", "Z"]
+      - type: bind
+        source: ./llm-docs
+        target: /work/llm-docs
+        bind:
+          options: ["noexec", "rw", "Z"]
+    command: ["/bin/sh", "-c", "python merge_sources.py && python fetch_docs.py"]
+    restart: 'no'
+
+  mcp_server:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: instructions-mcp-server:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - type: bind
+        source: ./llm-docs
+        target: /app/llm-docs
+        bind:
+          options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./mcp_server/.vector_store
+        target: /app/mcp_server/.vector_store
+        bind:
+          options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./mcp_server/libraries.db
+        target: /app/mcp_server/libraries.db
+        bind:
+          options: ["noexec", "rw", "Z"]
+    environment:
+      - FETCH_DOCS=false
+    depends_on:
+      - init
+    restart: unless-stopped
+
+  # Optional GPU-enabled service (use on systems with available NVIDIA GPUs / runtime configured)
+  mcp_server_gpu:
+    build:
+      context: .
+      dockerfile: Containerfile.gpu
+    image: instructions-mcp-server-gpu:latest
+    ports:
+      - "8001:8000"
+    volumes:
+      - type: bind
+        source: ./llm-docs
+        target: /app/llm-docs
+        bind:
+          options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./mcp_server/.vector_store
+        target: /app/mcp_server/.vector_store
+        bind:
+          options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./mcp_server/libraries.db
+        target: /app/mcp_server/libraries.db
+        bind:
+          options: ["noexec", "rw", "Z"]
+    environment:
+      - USE_GPU=true
+    restart: unless-stopped
+
+# Note: If you prefer named volumes instead of host mounts, replace the './' paths with
+# named volumes in the sections above and define them under a top-level "volumes:" key.

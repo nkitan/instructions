@@ -61,6 +61,115 @@ uvicorn mcp_server.main:app --reload --host 0.0.0.0 --port 8000
 
 The API will be available at `http://0.0.0.0:8000`. You can access the interactive API documentation (Swagger UI) at `http://0.0.0.0:8000/docs`.
 
+---
+
+## Containerization with Podman (✅)
+
+You can build and run the MCP server as a Podman container. Two options are provided: a direct `podman` workflow or using `podman-compose`.
+
+### Build the image (Podman)
+
+```bash
+# From project root (where the Containerfile lives)
+podman build -t instructions-mcp-server .
+```
+
+### Run the container (Podman)
+
+```bash
+# Mount local folders to preserve docs, vector store and DB
+podman run -p 8000:8000 \
+  -v "$(pwd)/llm-docs:/app/llm-docs:Z" \
+  -v "$(pwd)/mcp_server/.vector_store:/app/mcp_server/.vector_store:Z" \
+  -v "$(pwd)/mcp_server/libraries.db:/app/mcp_server/libraries.db:Z" \
+  -e FETCH_DOCS=false \
+  --name instructions-mcp instructions-mcp-server
+```
+
+Set `FETCH_DOCS=true` to fetch documentation during startup (may take a long time and is not recommended for production containers).
+
+### Run with Podman Compose
+
+```bash
+# Start services defined in podman-compose.yml
+podman-compose -f podman-compose.yml up --build -d
+```
+
+This will build the images, create volumes to persist `llm-docs`, `.vector_store` and `libraries.db`, and expose the API on port `8000`.
+
+---
+
+## Init container (one-time sync)
+
+An `init` service is provided that runs `merge_sources.py` and `fetch_docs.py` to populate `libraries.json` and the `llm-docs/` folder. The `init` service writes directly to the project folder, so its artifacts (updated `libraries.json` and `llm-docs/`) are available to the `mcp_server` service.
+
+To run the init step manually (recommended):
+
+```bash
+# One-off: run init to populate llm-docs and libraries.json (writes to host-mounted files)
+podman-compose -f podman-compose.yml run --rm init
+```
+
+Security & unprivileged init container
+
+- The `init` container now runs as an unprivileged user (UID 10001) to reduce risk during network fetches and writes. The init image checks that `/work` and `/work/llm-docs` are writable by that user before starting.
+- On the host, ensure `llm-docs` is writable by UID 10001 (one of the following):
+  - chown the folder: `sudo chown -R 10001:10001 ./llm-docs`
+  - run the container with user mapping (if necessary)
+
+If the init container fails with a permissions error, apply one of the above host fixes and re-run the init job.
+
+Security note: mount `llm-docs` with `noexec` on the host
+
+- For safety, it's recommended to bind-mount `llm-docs` with `noexec` so files written there cannot be executed directly on the host. The provided `podman-compose.yml` uses bind options to request `noexec` on the `llm-docs` and the server enforces non-executable permissions on files at startup.
+- Example long-syntax bind in Compose (already applied in `podman-compose.yml`):
+
+```yaml
+volumes:
+  - type: bind
+    source: ./llm-docs
+    target: /app/llm-docs
+    bind:
+      options: ["noexec", "rw", "Z"]
+```
+
+If your host filesystem or environment doesn't support `noexec` bind flags, you can manually ensure safety by running:
+
+```bash
+# On the host
+chmod -R a-x llm-docs
+mount -o remount,noexec $(pwd)/llm-docs
+```
+
+If `mount -o remount,noexec` fails due to your filesystem, keep the `chmod -R a-x` protection in place and consider using a separate filesystem/volume for `llm-docs` that supports strict mount options.
+
+If you start `podman-compose up` without running the init first, the compose file specifies `depends_on: init` for `mcp_server`, which will ensure the init container is created. However, a recommended approach is to run the init container explicitly to observe logs and progress.
+
+## GPU / Embedding (optional)
+
+If you have an NVIDIA GPU and a compatible runtime, an optional `mcp_server_gpu` service is provided that uses a CUDA-enabled PyTorch runtime for faster embedding and model inference.
+
+Notes & usage:
+- Podman GPU support must be configured on the host (nvidia-container-toolkit or equivalent). Consult Podman and NVIDIA docs for your distro.
+- The `mcp_server_gpu` image is built from a PyTorch CUDA runtime (see `Containerfile.gpu`). It exposes the API on port `8001` by default to keep it separate from the CPU service.
+
+GTX 1050Ti (compute capability 6.1)
+- The GTX 1050Ti (Pascal, compute capability 6.1) is supported by CUDA 11.x runtimes. The provided `Containerfile.gpu` uses a PyTorch image built with **CUDA 11.7** (`pytorch/pytorch:2.1.0-cuda11.7-cudnn8-runtime`), which is compatible with that GPU.
+- Ensure your host has an appropriate NVIDIA driver installed that supports CUDA 11.7 and that Podman is configured to expose GPU devices (tooling varies by distro).
+
+Run the GPU variant (example):
+
+```bash
+# Build GPU image and start the GPU-enabled service
+podman-compose -f podman-compose.yml up --build mcp_server_gpu -d
+
+# Note: You may need to pass --device or configure hooks to expose the GPU devices depending on your Podman setup.
+```
+
+> Tip: For production environments, consider running indexing/embedding as a dedicated worker using a GPU-enabled image and keeping the API server separate for better reliability and scale.
+
+
+
 ## How to Query
 
 You can test the search functionality by sending a `POST` request to the `/search` endpoint.
