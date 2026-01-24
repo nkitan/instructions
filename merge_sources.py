@@ -39,6 +39,7 @@ def parse_first_source():
             urls.append(item['llmsFullTxtUrl'])
         if urls:
             entries.append({'name': name, 'domain': item['domain'], 'urls': urls})
+    print(f"Parsed {len(entries)} entries from first source")
     return entries
 
 def parse_second_source():
@@ -46,36 +47,51 @@ def parse_second_source():
     html = fetch_html(url)
     soup = BeautifulSoup(html, 'html.parser')
     entries = []
-    # The table is in <table> or something, but from the text, it's | separated
-    # Actually, the fetch returned text with | separated lines
-    lines = html.split('\n')
-    for line in lines:
-        if '|' in line and 'llms.txt' in line:
-            parts = [p.strip() for p in line.split('|') if p.strip()]
-            if len(parts) >= 3:
-                name = parts[0]
-                domain = parts[1]
-                llms_url = parts[2]
-                llms_full_url = parts[4] if len(parts) > 4 and parts[4] != ' ' else None
+    table = soup.find('table')
+    if table:
+        rows = table.find_all('tr')
+        for row in rows[1:]:  # Skip header
+            cells = row.find_all('td')
+            if len(cells) >= 3:
+                name = cells[0].get_text(strip=True)
+                domain = cells[1].get_text(strip=True)
+                llms_url = cells[2].get_text(strip=True)
                 urls = [llms_url]
-                if llms_full_url:
-                    urls.append(llms_full_url)
+                if len(cells) > 3:
+                    llms_full = cells[3].get_text(strip=True)
+                    if llms_full:
+                        urls.append(llms_full)
                 entries.append({'name': slugify(name), 'domain': domain, 'urls': urls})
+    print(f"Parsed {len(entries)} entries from second source")
     return entries
 
 def parse_third_source():
     url = "https://directory.llmstxt.cloud/"
     html = fetch_html(url)
+    soup = BeautifulSoup(html, 'html.parser')
     entries = []
-    # Parse the markdown list
-    matches = re.findall(r'\[([^\]]+)\]\(([^)]+)\)[^/]*\[/llms\.txt\]\(([^)]+)\)([^/]*)(?:\[\/llms-full\.txt\]\(([^)]+)\))?', html)
-    for match in matches:
-        name, website, llms_url, middle, llms_full_url = match
-        urls = [llms_url]
-        if llms_full_url:
-            urls.append(llms_full_url)
-        domain = urlparse(website).netloc
-        entries.append({'name': slugify(name), 'domain': domain, 'urls': urls})
+    # The attached page source is a static HTML with anchor tags for each site
+    # We'll extract all anchor tags with hrefs containing '/llms.txt' or '/llms-full.txt'
+    anchors = soup.find_all('a', href=True)
+    seen = set()
+    for a in anchors:
+        href = a['href']
+        if '/llms.txt' in href or '/llms-full.txt' in href:
+            domain = urlparse(href).netloc
+            if not domain or domain in seen:
+                continue
+            seen.add(domain)
+            name = slugify(domain.split('.')[-2]) if '.' in domain else domain
+            urls = [href]
+            # Try to find a corresponding full.txt if available
+            if '/llms.txt' in href:
+                full_url = href.replace('/llms.txt', '/llms-full.txt')
+                for b in anchors:
+                    if b['href'] == full_url:
+                        urls.append(full_url)
+                        break
+            entries.append({'name': name, 'domain': domain, 'urls': urls})
+    print(f"Parsed {len(entries)} entries from third source")
     return entries
 
 def load_existing():
@@ -91,18 +107,31 @@ def load_existing():
                     break
             if domain:
                 break
-        if domain:
+        if domain and not domain.endswith('.ru'):
             existing[domain] = lib
     return existing
 
 def merge():
     existing = load_existing()
-    all_entries = parse_first_source() + parse_second_source() + parse_third_source()
-    
+    first = parse_first_source()
+    second = parse_second_source()
+    third = parse_third_source()
+    all_entries = first + second + third
+
+    # Count URLs per source before deduplication
+    first_urls = sum(len(e['urls']) for e in first)
+    second_urls = sum(len(e['urls']) for e in second)
+    third_urls = sum(len(e['urls']) for e in third)
+
     # Deduplicate by domain
     merged = {}
+    all_llms_urls = set()
     for entry in all_entries:
+        if entry['domain'].endswith('.ru'):
+            continue
         domain = entry['domain']
+        for url in entry['urls']:
+            all_llms_urls.add(url)
         if domain in merged:
             # Merge urls
             existing_urls = set(merged[domain]['urls'])
@@ -110,7 +139,7 @@ def merge():
             merged[domain]['urls'] = list(existing_urls | new_urls)
         else:
             merged[domain] = entry
-    
+
     # Now, create the libraries list
     libraries = list(existing.values())  # Keep existing
     for domain, entry in merged.items():
@@ -120,11 +149,14 @@ def merge():
                 'sources': [{'type': 'llms_txt', 'urls': entry['urls']}]
             }
             libraries.append(lib)
-    
+
     # Write back
     data = {'libraries': libraries}
     with open('libraries.json', 'w') as f:
         json.dump(data, f, indent=2)
+
+    print(f"Total llms.txt URLs before deduplication: first={first_urls}, second={second_urls}, third={third_urls}, total={first_urls+second_urls+third_urls}")
+    print(f"Total unique llms.txt URLs parsed: {len(all_llms_urls)}")
 
 if __name__ == "__main__":
     merge()
