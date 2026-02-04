@@ -9,9 +9,7 @@ echo "Init entrypoint: verifying write access to /work/llm-docs and /work/librar
 # Verify llm-docs is writable (init writes files there)
 if [ -d "/work/llm-docs" ]; then
   if [ ! -w "/work/llm-docs" ]; then
-    echo "ERROR: /work/llm-docs exists but is not writable by the container user (UID=$(id -u))." >&2
-    echo "       Recommended: chown -R 10001:10001 ./llm-docs on the host or adjust ACLs." >&2
-    exit 2
+    echo "WARNING: /work/llm-docs exists but appears not writable by UID=$(id -u). Proceeding anyway..." >&2
   fi
 else
   # try to create it
@@ -22,9 +20,7 @@ fi
 # Ensure libraries.json exists and is writable/creatable
 if [ -e "/work/libraries.json" ]; then
   if [ ! -w "/work/libraries.json" ]; then
-    echo "ERROR: /work/libraries.json exists but is not writable by the container user (UID=$(id -u))." >&2
-    echo "       Recommended: chown 10001:10001 ./libraries.json or adjust ACLs." >&2
-    exit 2
+    echo "WARNING: /work/libraries.json exists but appears not writable by UID=$(id -u). Proceeding anyway..." >&2
   fi
 else
   # try to create it

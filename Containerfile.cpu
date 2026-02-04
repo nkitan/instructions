@@ -1,0 +1,37 @@
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# Install system deps
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential git curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY . /app
+
+# Install python deps
+RUN pip install --upgrade pip setuptools wheel
+
+# Install CPU-only torch versions explicitly
+# We verify the URL and version to ensure no CUDA is pulled.
+RUN pip install torch==2.1.0 torchvision==0.16.0 torchaudio==2.1.0 --index-url https://download.pytorch.org/whl/cpu
+
+# Install other requirements, filtering out the torch packages we just installed
+# just in case pip tries to "upgrade" to the PyPI version (which includes CUDA)
+RUN sed '/torch/d' /app/mcp_server/requirements.txt > /tmp/requirements.cpu.txt && \
+    pip install -r /tmp/requirements.cpu.txt
+
+# Make entrypoint executable
+RUN chmod +x /app/mcp_server/entrypoint.sh
+
+EXPOSE 8000
+
+# Use a non-root user
+RUN useradd --create-home --shell /bin/bash appuser \
+    && chown -R appuser:appuser /app
+USER appuser
+
+ENTRYPOINT ["/bin/sh", "/app/mcp_server/entrypoint.sh"]

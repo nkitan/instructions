@@ -1,6 +1,45 @@
 # Instructions
 
-Instructions is a documentation system designed to provide an AI agent with a reliable, locally-hosted "source of truth" for various technical libraries. It ensures that the AI's responses are based on up-to-date and accurate information by using a Retrieval-Augmented Generation (RAG) pipeline.
+Instructions is a comprehensive documentation and skills management system designed to provide AI agents with a reliable, locally-hosted "source of truth" for technical libraries, coding skills, and best practices. It ensures AI responses are based on up-to-date and accurate information through a powerful Retrieval-Augmented Generation (RAG) pipeline.
+
+## Features
+
+### 🚀 Core Capabilities
+
+- **Semantic Search**: Vector-based search using sentence transformers for natural language queries
+- **Semantic Highlighting**: Uses `zilliz/semantic-highlight-bilingual-v1` to identify the most relevant sentences in documents
+- **Hybrid Retrieval**: Combines file-level and chunk-level search with cross-encoder reranking
+- **Skills Management**: Search, generate, and validate coding skills for multiple AI platforms
+- **WAF-like Security**: Request validation and filtering with configurable exception rules
+
+### 🔌 MCP (Model Context Protocol) Support
+
+Specialized endpoints designed for LLM agents:
+
+1. **Documentation Search** (`/mcp/search-docs`) - Semantic search with highlighting
+2. **llms.txt Access** (`/mcp/llms-txt/{library}`) - Direct access to llms.txt files
+3. **Skills Documentation** (`/mcp/skill-doc`) - Platform-specific skill creation guides
+4. **Skills Repository** (`/mcp/search-skills`) - Search existing skill implementations
+
+### 📚 Data Sources
+
+The system provides access to three main repositories:
+
+1. **llm-docs**: Library documentation (txt, html, md, rst)
+   - 50+ libraries indexed
+   - Follows llms.txt specification
+   - Semantic embeddings for fast retrieval
+
+2. **skills-docs**: Platform guidelines
+   - claude-code (Claude Code Editor)
+   - antigravity (Google Antigravity)
+   - copilot (GitHub Copilot)
+   - gemini-cli (Gemini CLI)
+
+3. **skills-repos**: Skill implementations
+   - Searchable database of real-world skills
+   - Platform-specific filtering
+   - Example code and scripts
 
 ## Architecture
 
@@ -174,18 +213,119 @@ podman-compose -f podman-compose.yml up --build mcp_server_gpu -d
 
 ## How to Query
 
-You can test the search functionality by sending a `POST` request to the `/search` endpoint.
+The server provides multiple APIs for different use cases.
 
-**Example `curl` command:**
+### Standard Search API
 
 ```bash
 curl -X POST "http://0.0.0.0:8000/search" \
 -H "Content-Type: application/json" \
 -d '{
   "library_name": "nextjs",
-  "search_term": "how to handle client side rendering"
+  "search_term": "how to handle client side rendering",
+  "limit": 5,
+  "highlight": true
 }'
 ```
+
+### MCP Endpoints (for LLM Agents)
+
+#### Search Documentation with Highlighting
+
+```bash
+curl -X POST "http://0.0.0.0:8000/mcp/search-docs" \
+-H "Content-Type: application/json" \
+-d '{
+  "library_name": "fastapi",
+  "query": "How to implement dependency injection?",
+  "limit": 3,
+  "highlight": true
+}'
+```
+
+#### Get llms.txt File
+
+```bash
+curl "http://0.0.0.0:8000/mcp/llms-txt/nextjs"
+```
+
+#### Get Skill Documentation
+
+```bash
+curl -X POST "http://0.0.0.0:8000/mcp/skill-doc" \
+-H "Content-Type: application/json" \
+-d '{
+  "platform": "claude-code"
+}'
+```
+
+#### Search Skills Repository
+
+```bash
+curl -X POST "http://0.0.0.0:8000/mcp/search-skills" \
+-H "Content-Type: application/json" \
+-d '{
+  "query": "API testing with authentication",
+  "platform": "copilot",
+  "limit": 10
+}'
+```
+
+### Admin Endpoints
+
+#### WAF Rules Management
+
+```bash
+# List all WAF rules
+curl "http://0.0.0.0:8000/admin/waf/rules"
+
+# Add custom rule
+curl -X POST "http://0.0.0.0:8000/admin/waf/rules" \
+-H "Content-Type: application/json" \
+-d '{
+  "rule_id": "custom_block",
+  "rule_type": "PATTERN",
+  "action": "DENY",
+  "target": "query",
+  "pattern": "sensitive_pattern",
+  "priority": 50,
+  "description": "Block sensitive patterns"
+}'
+
+# Disable a rule
+curl -X POST "http://0.0.0.0:8000/admin/waf/rules/custom_block/disable"
+
+# Get WAF statistics
+curl "http://0.0.0.0:8000/admin/waf/stats"
+```
+
+#### Library Management
+
+```bash
+# Rebuild library index
+curl -X POST "http://0.0.0.0:8000/admin/resync" \
+-H "Content-Type: application/json" \
+-d '{
+  "library_name": "nextjs",
+  "rebuild_chunks": true,
+  "wait": true
+}'
+
+# Sync filesystem
+curl -X POST "http://0.0.0.0:8000/admin/sync_fs" \
+-H "Content-Type: application/json" \
+-d '{"wait": false}'
+```
+
+## Interactive API Documentation
+
+Visit `http://0.0.0.0:8000/docs` for the full Swagger UI with all endpoints, schemas, and try-it-out functionality.
+
+## Documentation
+
+- **[MCP-API.md](docs/MCP-API.md)** - Comprehensive API documentation
+- **[IMPLEMENTATION.md](docs/IMPLEMENTATION.md)** - Implementation details and testing guide
+- **[EXISTING-FEATURES.md](docs/EXISTING-FEATURES.md)** - List of all preserved features
 
 ## Development Conventions
 

@@ -31,6 +31,32 @@ def init_db() -> None:
             )
             """
         )
+        # Skills metadata table
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS skills_metadata (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                platform TEXT NOT NULL,
+                description TEXT,
+                file_path TEXT UNIQUE,
+                folder_path TEXT,
+                has_scripts INTEGER DEFAULT 0,
+                has_examples INTEGER DEFAULT 0,
+                has_references INTEGER DEFAULT 0,
+                indexed_at TEXT,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(name, platform)
+            )
+            """
+        )
+        # Create index for faster platform lookups
+        conn.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_skills_platform 
+            ON skills_metadata(platform)
+            """
+        )
     conn.close()
 
 

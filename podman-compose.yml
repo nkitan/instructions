@@ -1,6 +1,21 @@
 version: '3.8'
 
 services:
+  # Redis cache service
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
   # Init service: run once to merge sources and fetch docs. Mounts project into /work
   init:
     build:
@@ -18,7 +33,7 @@ services:
         target: /work/libraries.json
         bind:
           options: ["rw", "Z"]
-    command: ["/bin/sh", "-c", "python merge_sources.py && python fetch_docs.py"]
+    command: ["/bin/sh", "-c", "python merge_sources.py && python fetch_docs.py --bare-minimums"]
     restart: 'no'
 
   mcp_server:
@@ -44,10 +59,32 @@ services:
         target: /app/mcp_server/libraries.db
         bind:
           options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./mcp_server/logs
+        target: /app/mcp_server/logs
+        bind:
+          options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./skills-repos
+        target: /app/skills-repos
+        bind:
+          options: ["noexec", "ro", "Z"]
+      - type: bind
+        source: ./skills-docs
+        target: /app/skills-docs
+        bind:
+          options: ["noexec", "ro", "Z"]
     environment:
       - FETCH_DOCS=false
+      - REDIS_URL=redis://redis:6379/0
+      - REDIS_ENABLED=true
+      - OLLAMA_URL=http://host.containers.internal:11434
+      - OLLAMA_MODEL=deepseek-r1:8b
+      - LOG_LEVEL=INFO
+      - LOG_TO_FILE=true
     depends_on:
       - init
+      - redis
     restart: unless-stopped
 
   # Optional GPU-enabled service (use on systems with available NVIDIA GPUs / runtime configured)
@@ -74,9 +111,82 @@ services:
         target: /app/mcp_server/libraries.db
         bind:
           options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./mcp_server/logs
+        target: /app/mcp_server/logs
+        bind:
+          options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./skills-repos
+        target: /app/skills-repos
+        bind:
+          options: ["noexec", "ro", "Z"]
+      - type: bind
+        source: ./skills-docs
+        target: /app/skills-docs
+        bind:
+          options: ["noexec", "ro", "Z"]
     environment:
       - USE_GPU=true
+      - REDIS_URL=redis://redis:6379/0
+      - REDIS_ENABLED=true
+      - OLLAMA_URL=http://host.containers.internal:11434
+      - OLLAMA_MODEL=deepseek-r1:8b
+      - LOG_LEVEL=INFO
+    depends_on:
+      - redis
     restart: unless-stopped
 
-# Note: If you prefer named volumes instead of host mounts, replace the './' paths with
-# named volumes in the sections above and define them under a top-level "volumes:" key.
+  # CPU-only service (for amd64/aarch64 without CUDA)
+  mcp_server_cpu:
+    build:
+      context: .
+      dockerfile: Containerfile.cpu
+    image: instructions-mcp-server-cpu:latest
+    ports:
+      - "8002:8000"
+    volumes:
+      - type: bind
+        source: ./llm-docs
+        target: /app/llm-docs
+        bind:
+          options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./mcp_server/.vector_store
+        target: /app/mcp_server/.vector_store
+        bind:
+          options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./mcp_server/libraries.db
+        target: /app/mcp_server/libraries.db
+        bind:
+          options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./mcp_server/logs
+        target: /app/mcp_server/logs
+        bind:
+          options: ["noexec", "rw", "Z"]
+      - type: bind
+        source: ./skills-repos
+        target: /app/skills-repos
+        bind:
+          options: ["noexec", "ro", "Z"]
+      - type: bind
+        source: ./skills-docs
+        target: /app/skills-docs
+        bind:
+          options: ["noexec", "ro", "Z"]
+    environment:
+      - FETCH_DOCS=false
+      - REDIS_URL=redis://redis:6379/0
+      - REDIS_ENABLED=true
+      - OLLAMA_URL=http://host.containers.internal:11434
+      - OLLAMA_MODEL=deepseek-r1:8b
+      - LOG_LEVEL=INFO
+    depends_on:
+      - init
+      - redis
+    restart: unless-stopped
+
+volumes:
+  redis_data:

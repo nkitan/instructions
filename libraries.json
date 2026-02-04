@@ -1454,11 +1454,11 @@
         {
           "type": "llms_txt",
           "urls": [
-            "https://huggingface-projects-docs-llms-txt.hf.space/diffusers/llms.txt",
             "https://huggingface-projects-docs-llms-txt.hf.space/hub/llms.txt",
+            "https://huggingface-projects-docs-llms-txt.hf.space/diffusers/llms.txt",
+            "https://huggingface-projects-docs-llms-txt.hf.space/transformers/llms.txt",
             "https://huggingface-projects-docs-llms-txt.hf.space/accelerate/llms.txt",
-            "https://huggingface-projects-docs-llms-txt.hf.space/huggingface_hub/llms.txt",
-            "https://huggingface-projects-docs-llms-txt.hf.space/transformers/llms.txt"
+            "https://huggingface-projects-docs-llms-txt.hf.space/huggingface_hub/llms.txt"
           ]
         }
       ]
@@ -2430,6 +2430,21 @@
             "https://docs.pydantic.dev/latest/llms.txt",
             "https://docs.pydantic.dev/latest/llms-full.txt"
           ]
+        }
+      ]
+    },
+    {
+      "name": "python",
+      "sources": [
+        {
+          "type": "github_folder",
+          "repo": "https://github.com/python/cpython.git",
+          "folders": [
+            "Doc"
+          ],
+          "rename_map": {
+            "Doc": "docs"
+          }
         }
       ]
     },
@@ -3457,6 +3472,21 @@
       ]
     },
     {
+      "name": "vue",
+      "sources": [
+        {
+          "type": "github_folder",
+          "repo": "https://github.com/vuejs/docs.git",
+          "folders": [
+            "src"
+          ],
+          "rename_map": {
+            "src": "docs"
+          }
+        }
+      ]
+    },
+    {
       "name": "vue-macros",
       "sources": [
         {
@@ -4376,6 +4406,260 @@
       ]
     },
     {
+      "name": "langchain-js",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://js.langchain.com/llms.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "langchain-python",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://python.langchain.com/llms.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "langgraph-python",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://langchain-ai.github.io/langgraph/llms.txt",
+            "https://langchain-ai.github.io/langgraph/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "claude",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://claude.com/llms.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cursor",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://cursor.com/llms.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "coinbase",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://docs.cdp.coinbase.com/llms.txt",
+            "https://docs.cdp.coinbase.com/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "play",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://docs.play.ai/llms.txt",
+            "https://docs.play.ai/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pinecone",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://docs.pinecone.io/llms.txt",
+            "https://docs.pinecone.io/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fastht",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://fastht.ml/docs/llms.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "galileo",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://docs.galileo.ai/llms.txt",
+            "https://docs.galileo.ai/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "onagents",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://onagents.org/llms.txt",
+            "https://onagents.org/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "quill",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://quill.co/docs/llms.txt",
+            "https://quill.co/docs/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "micro1",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://ai-interviewer.micro1.ai/llms.txt",
+            "https://ai-interviewer.micro1.ai/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "skip",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://docs.skip.build/go/llms.txt",
+            "https://docs.skip.build/go/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sardine",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://www.sardine.ai/llms.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "boehs",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://boehs.org/llms.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "llmstxt",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://directory.llmstxt.cloud/llms.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "writer",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://dev.writer.com/llms.txt",
+            "https://dev.writer.com/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rubric",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://rubric.com/llms.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sitespeak",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://sitespeak.ai/llms.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "github",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://microsoft.github.io/genaiscript/llms.txt",
+            "https://microsoft.github.io/genaiscript/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "buildwithfern",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://buildwithfern.com/learn/docs/llms.txt",
+            "https://buildwithfern.com/learn/docs/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
       "name": "aceessay-ai",
       "sources": [
         {
@@ -5202,7 +5486,19 @@
       ]
     },
     {
-      "name": "docker-docs",
+      "name": "django",
+      "sources": [
+        {
+          "type": "github_folder",
+          "repo": "https://github.com/django/django.git",
+          "folders": [
+            "docs"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "docker",
       "sources": [
         {
           "type": "llms_txt",
@@ -5475,6 +5771,18 @@
           "urls": [
             "https://docs.fireworks.ai/llms.txt",
             "https://docs.fireworks.ai/llms-full.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flask",
+      "sources": [
+        {
+          "type": "github_folder",
+          "repo": "https://github.com/pallets/flask.git",
+          "folders": [
+            "docs"
           ]
         }
       ]
@@ -5818,11 +6126,11 @@
         {
           "type": "llms_txt",
           "urls": [
-            "https://huggingface-projects-docs-llms-txt.hf.space/hub/llms.txt",
-            "https://huggingface-projects-docs-llms-txt.hf.space/huggingface_hub/llms.txt",
             "https://huggingface-projects-docs-llms-txt.hf.space/transformers/llms.txt",
+            "https://huggingface-projects-docs-llms-txt.hf.space/diffusers/llms.txt",
             "https://huggingface-projects-docs-llms-txt.hf.space/accelerate/llms.txt",
-            "https://huggingface-projects-docs-llms-txt.hf.space/diffusers/llms.txt"
+            "https://huggingface-projects-docs-llms-txt.hf.space/hub/llms.txt",
+            "https://huggingface-projects-docs-llms-txt.hf.space/huggingface_hub/llms.txt"
           ]
         }
       ]
@@ -8446,6 +8754,21 @@
       ]
     },
     {
+      "name": "react",
+      "sources": [
+        {
+          "type": "github_folder",
+          "repo": "https://github.com/reactjs/react.dev.git",
+          "folders": [
+            "doc/api"
+          ],
+          "rename_map": {
+            "doc/api": "docs"
+          }
+        }
+      ]
+    },
+    {
       "name": "let-s-clean-laundry-and-dry-clean",
       "sources": [
         {
@@ -9628,6 +9951,17 @@
           "urls": [
             "docs.namastex.ai/llms.txt",
             "1912"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "postgresql",
+      "sources": [
+        {
+          "type": "pdf",
+          "urls": [
+            "https://www.postgresql.org/files/documentation/pdf/18/postgresql-18-A4.pdf"
           ]
         }
       ]
@@ -11775,6 +12109,21 @@
             "www.experienceibogaine.com/llms.txt",
             "4784"
           ]
+        }
+      ]
+    },
+    {
+      "name": "expressjs",
+      "sources": [
+        {
+          "type": "github_folder",
+          "repo": "https://github.com/expressjs/expressjs.com.git",
+          "folders": [
+            "_includes/api/en/5x"
+          ],
+          "rename_map": {
+            "_includes/api/en/5x": "docs"
+          }
         }
       ]
     },
@@ -14273,6 +14622,21 @@
       ]
     },
     {
+      "name": "nodejs",
+      "sources": [
+        {
+          "type": "github_folder",
+          "repo": "https://github.com/nodejs/node.git",
+          "folders": [
+            "doc/api"
+          ],
+          "rename_map": {
+            "doc/api": "docs"
+          }
+        }
+      ]
+    },
+    {
       "name": "nodemailer-mjml-i18next-compiler",
       "sources": [
         {
@@ -14488,7 +14852,7 @@
       ]
     },
     {
-      "name": "typescript-language",
+      "name": "typescript",
       "sources": [
         {
           "type": "llms_txt",
@@ -24342,6 +24706,18 @@
       ]
     },
     {
+      "name": "tailwindcss",
+      "sources": [
+        {
+          "type": "llms_txt",
+          "urls": [
+            "https://raw.githubusercontent.com/rgfx/tailwind-llms/refs/heads/main/tailwind-llms.txt",
+            "1234"
+          ]
+        }
+      ]
+    },
+    {
       "name": "talkjs",
       "sources": [
         {
@@ -26434,9 +26810,8 @@
         {
           "type": "llms_txt",
           "urls": [
-            "323",
             "appzung.com/llms.txt",
-            "https://appzung.com/llms.txt"
+            "323"
           ]
         }
       ]
@@ -27502,16 +27877,16 @@
         {
           "type": "llms_txt",
           "urls": [
+            "210058",
+            "huggingface-projects-docs-llms-txt.hf.space/diffusers/llms.txt",
+            "81948",
             "808972",
             "huggingface-projects-docs-llms-txt.hf.space/transformers/llms.txt",
-            "huggingface-projects-docs-llms-txt.hf.space/diffusers/llms.txt",
-            "71931",
-            "81948",
-            "huggingface-projects-docs-llms-txt.hf.space/accelerate/llms.txt",
             "huggingface-projects-docs-llms-txt.hf.space/huggingface_hub/llms.txt",
-            "huggingface-projects-docs-llms-txt.hf.space/hub/llms.txt",
             "381810",
-            "210058"
+            "huggingface-projects-docs-llms-txt.hf.space/hub/llms.txt",
+            "huggingface-projects-docs-llms-txt.hf.space/accelerate/llms.txt",
+            "71931"
           ]
         }
       ]

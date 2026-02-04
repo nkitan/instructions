@@ -10,21 +10,17 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends git curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Create an unprivileged user (fixed uid to make host mapping sane)
-# Use UID 10001 to avoid clashing with common system UIDs
-RUN useradd --create-home --uid 10001 --shell /bin/bash appuser || true
-
-# Copy only the scripts (keeps image small)
-COPY merge_sources.py fetch_docs.py libraries.json /work/
+# Copy only the scripts and config (keeps image small)
+COPY merge_sources.py fetch_docs.py libraries.json bare-minimums.json /work/
 COPY init-entrypoint.sh /usr/local/bin/init-entrypoint.sh
 RUN chmod +x /usr/local/bin/init-entrypoint.sh
 
 # Install Python deps needed to run the sync scripts
-RUN pip install --no-cache-dir httpx beautifulsoup4
+RUN pip install --no-cache-dir httpx beautifulsoup4 tqdm
 
-# Use non-root user for safety
-USER appuser
+# Note: With userns_mode: keep-id in podman-compose, the container runs as your host UID
+# No need to create/use appuser - it will run as the invoking user
 
-# Default entrypoint will verify write access and then run merge+fetch
+# Default entrypoint will verify write access and then run merge+fetch (bare minimums only)
 ENTRYPOINT ["/usr/local/bin/init-entrypoint.sh"]
-CMD ["/bin/sh", "-c", "python merge_sources.py && python fetch_docs.py && echo 'Init sync completed.'"]
+CMD ["/bin/sh", "-c", "python merge_sources.py && python fetch_docs.py --bare-minimums && echo 'Init sync completed (bare minimums). Other docs will download on-demand.'"]

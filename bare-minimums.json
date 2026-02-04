@@ -1,0 +1,25 @@
+{
+    "description": "Essential libraries to download during init. Edit this list to customize.",
+    "libraries": [
+        "fastapi",
+        "nextjs",
+        "react",
+        "anthropic",
+        "typescript",
+        "python",
+        "nodejs",
+        "tailwindcss",
+        "postgresql",
+        "docker",
+        "kubernetes",
+        "astro",
+        "svelte",
+        "vue",
+        "angular",
+        "django",
+        "flask",
+        "express",
+        "supabase",
+        "prisma"
+    ]
+}
