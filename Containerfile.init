@@ -11,7 +11,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy only the scripts and config (keeps image small)
-COPY merge_sources.py fetch_docs.py libraries.json bare-minimums.json /work/
+COPY scripts/merge_sources.py scripts/fetch_docs.py libraries.json bare-minimums.json /work/
 COPY init-entrypoint.sh /usr/local/bin/init-entrypoint.sh
 RUN chmod +x /usr/local/bin/init-entrypoint.sh
 

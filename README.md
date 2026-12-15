@@ -45,7 +45,7 @@ The system provides access to three main repositories:
 
 The project consists of two main components:
 
-1.  **Documentation Synchronization Pipeline (`fetch_docs.py`):** A Python script that fetches documentation from various sources (websites and GitHub repositories) as configured in `libraries.json`. The content is processed and stored locally in the `llm-docs/` directory.
+1.  **Documentation Synchronization Pipeline (`scripts/fetch_docs.py`):** A Python script that fetches documentation from various sources (websites and GitHub repositories) as configured in `libraries.json`. The content is processed and stored locally in the `llm-docs/` directory.
 
 2.  **RAG Server (`mcp_server/`):** A FastAPI web server that provides a semantic search API over the downloaded documentation. It uses `sentence-transformers` to generate embeddings for the text and `lancedb` as a vector store for efficient searching. The server builds the vector store for a library on-demand when it's first queried.
 
@@ -71,7 +71,7 @@ Before running the server, you need to download the documentation for the librar
 
 ```bash
 # This script reads libraries.json and populates the llm-docs/ directory
-uv run fetch_docs.py
+uv run scripts/fetch_docs.py
 ```
 
 ### 3. Install Server Dependencies
@@ -140,7 +140,7 @@ This will build the images, create volumes to persist `llm-docs`, `.vector_store
 
 ## Init container (one-time sync)
 
-An `init` service is provided that runs `merge_sources.py` and `fetch_docs.py` to populate `libraries.json` and the `llm-docs/` folder. The `init` service writes directly to the project folder, so its artifacts (updated `libraries.json` and `llm-docs/`) are available to the `mcp_server` service.
+An `init` service is provided that runs `scripts/merge_sources.py` and `scripts/fetch_docs.py` to populate `libraries.json` and the `llm-docs/` folder. The `init` service writes directly to the project folder, so its artifacts (updated `libraries.json` and `llm-docs/`) are available to the `mcp_server` service.
 
 To run the init step manually (recommended):
 
@@ -331,7 +331,7 @@ Visit `http://0.0.0.0:8000/docs` for the full Swagger UI with all endpoints, sch
 
 - **Tooling:** The project standardizes on `uv` for all Python-related tasks (execution, package management).
 - **Modular Code:** The application is split into logical components:
-    - `fetch_docs.py`: Handles all data ingestion.
+    - `scripts/fetch_docs.py`: Handles all data ingestion.
     - `mcp_server/`: Contains the API and RAG logic.
         - `main.py`: Defines API routes and the server.
         - `rag.py`: Encapsulates all logic for document processing, embedding, and searching.

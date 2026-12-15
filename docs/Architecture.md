@@ -4,7 +4,7 @@ This document outlines the technical architecture of the Podlab documentation sy
 
 ```mermaid
 graph TD
-    subgraph "Documentation Sync (fetch_docs.py)"
+    subgraph "Documentation Sync (scripts/fetch_docs.py)"
         A[libraries.json] --> B{DocFetcher};
         B --> C[Source: llms.txt];
         B --> D[Source: GitHub];
@@ -30,10 +30,10 @@ graph TD
 
 ## Components
 
-### 1. Documentation Sync (`fetch_docs.py`)
+### 1. Documentation Sync (`scripts/fetch_docs.py`)
 
 - **Purpose:** To crawl and synchronize documentation from various sources into a structured local directory (`llm-docs`).
-- **Trigger:** Manually executed via `uv run fetch_docs.py`.
+- **Trigger:** Manually executed via `uv run scripts/fetch_docs.py`.
 - **Configuration:** `libraries.json` defines the list of libraries and their source URLs (both `llms.txt` manifests and direct GitHub repositories).
 - **Process:**
     1.  **Load Config:** Reads `libraries.json` to get the list of libraries.
