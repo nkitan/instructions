@@ -1,38 +1,40 @@
 import json
-import tempfile
-from pathlib import Path
 
 import pytest
 
-from mcp_server.index_config import get_config, update_config, save_config, CONFIG_PATH, DEFAULT_CONFIG
+import mcp_server.index_config as index_config
+from mcp_server.index_config import (
+    DEFAULT_CONFIG,
+    get_config,
+    update_config,
+)
 
 
-def test_index_config_roundtrip(tmp_path):
-    # Move config file to a temp location
-    orig = CONFIG_PATH
-    tmp = tmp_path / "index_config.json"
-    if CONFIG_PATH.exists():
-        backup = tmp_path / "backup.json"
-        backup.write_bytes(CONFIG_PATH.read_bytes())
-    try:
-        # Ensure loading creates default when none exists
-        if CONFIG_PATH.exists():
-            CONFIG_PATH.unlink()
-        cfg = get_config()
-        assert cfg["ann_index_type"] == DEFAULT_CONFIG["ann_index_type"]
+@pytest.fixture
+def isolated_config(tmp_path, monkeypatch):
+    """Point CONFIG_PATH at a tmp file instead of touching the real one."""
+    path = tmp_path / "index_config.json"
+    monkeypatch.setattr(index_config, "CONFIG_PATH", path)
+    return path
 
-        # Update config and verify
-        new = update_config({"ann_nlist": 256})
-        assert new["ann_nlist"] == 256
 
-        # Reload from disk
-        loaded = get_config()
-        assert loaded["ann_nlist"] == 256
-    finally:
-        # restore backup if present
-        if 'backup' in locals() and backup.exists():
-            CONFIG_PATH.write_bytes(backup.read_bytes())
-        else:
-            if CONFIG_PATH.exists():
-                CONFIG_PATH.unlink()
-            save_config(DEFAULT_CONFIG)
+def test_index_config_roundtrip(isolated_config):
+    # Loading creates the default config when none exists. (This used to
+    # deadlock: load_config held a plain Lock and called save_config.)
+    cfg = get_config()
+    assert cfg["ann_index_type"] == DEFAULT_CONFIG["ann_index_type"]
+    assert isolated_config.exists()
+
+    # Update config and verify, then reload from disk.
+    new = update_config({"ann_nlist": 256})
+    assert new["ann_nlist"] == 256
+    assert get_config()["ann_nlist"] == 256
+    assert json.loads(isolated_config.read_text(encoding="utf-8"))["ann_nlist"] == 256
+
+
+def test_index_config_corrupt_file_recovers_to_defaults(isolated_config):
+    isolated_config.write_text("{not json", encoding="utf-8")
+    cfg = get_config()
+    assert cfg == DEFAULT_CONFIG
+    # File is rewritten with valid defaults.
+    assert json.loads(isolated_config.read_text(encoding="utf-8")) == DEFAULT_CONFIG

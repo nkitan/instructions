@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from threading import Lock
+from threading import RLock
 from typing import Dict, Any
 
 CONFIG_PATH = Path(__file__).parent / "index_config.json"
@@ -11,7 +11,9 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "ann_nprobe": 8
 }
 
-_lock = Lock()
+# RLock (not Lock): load_config() calls save_config() while holding the
+# lock (missing/corrupt file recovery), which deadlocked with a plain Lock.
+_lock = RLock()
 
 
 def load_config() -> Dict[str, Any]:
@@ -37,7 +39,10 @@ def get_config() -> Dict[str, Any]:
 
 
 def update_config(patch: Dict[str, Any]) -> Dict[str, Any]:
-    cfg = load_config()
-    cfg.update(patch)
-    save_config(cfg)
-    return cfg
+    # Hold the (reentrant) lock across load+save so concurrent updates
+    # cannot interleave and lose patches.
+    with _lock:
+        cfg = load_config()
+        cfg.update(patch)
+        save_config(cfg)
+        return cfg

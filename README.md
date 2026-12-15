@@ -363,14 +363,20 @@ instructions/
 
 ## Development
 
-Dependency-light tests (the fetch-docs safety test, no server or models needed):
+Dependency-light tests (the fetch-docs safety test and the index-config
+round-trip/corrupt-file tests, no server or models needed):
 
 ```bash
 uv run --with pytest --with httpx --with tqdm \
-  python -m pytest mcp_server/tests/test_fetch_docs_safety.py -q
+  python -m pytest mcp_server/tests/test_fetch_docs_safety.py \
+    mcp_server/tests/test_index_config_and_admin.py -q
 ```
 
-The full test suite under `mcp_server/tests/` needs the server dependencies:
+The remaining tests (`test_skills_parser.py`, `test_tuning_and_benchmark.py`)
+are heavy-dependency tests: they import `sentence_transformers`/`torch`
+(via `mcp_server.rag` / the skills parser) and need the full server
+environment. The full test suite under `mcp_server/tests/` needs the
+server dependencies:
 
 ```bash
 uv venv                      # or use your existing environment

@@ -10,6 +10,9 @@ skills-repos/
 # Runtime logs
 mcp_server/logs/*.log
 
+# Runtime-generated ANN index config (created on first load)
+mcp_server/index_config.json
+
 # Secrets / local credentials (never commit)
 .env
 .env.*
