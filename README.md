@@ -61,7 +61,7 @@ Follow these steps to set up and run the instructions system.
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/nkitan/instructions.git
 cd instructions
 ```
 
@@ -337,6 +337,50 @@ Visit `http://0.0.0.0:8000/docs` for the full Swagger UI with all endpoints, sch
         - `rag.py`: Encapsulates all logic for document processing, embedding, and searching.
 - **Type Safety:** The Python code uses type hints for clarity and robustness.
 - **On-Demand Indexing:** The RAG server creates a library's vector store only when it's first queried, making it efficient to start and manage.
+
+## Project Structure
+
+```text
+instructions/
+├── scripts/
+│   ├── fetch_docs.py        # Documentation sync pipeline (libraries.json -> llm-docs/)
+│   ├── merge_sources.py     # Merge library source lists into libraries.json
+│   └── filter_ru.py         # Filtering helper for fetched docs
+├── mcp_server/              # FastAPI RAG server (main.py routes, rag.py retrieval)
+│   ├── requirements.txt
+│   └── tests/               # pytest suite (fetch-docs safety, skills parser, ...)
+├── llm-docs/                # Fetched library documentation (populated by scripts/fetch_docs.py)
+├── skills-docs/             # Platform skill-creation guides (claude-code, copilot, ...)
+├── skills-repos/            # Indexed real-world skill implementations
+├── static/                  # Static web UI assets
+├── docs/                    # Architecture, MCP API, and implementation docs
+├── libraries.json           # Library sources for the sync pipeline
+├── bare-minimums.json       # Minimal doc set fetched by the init container
+├── Containerfile{,.cpu,.gpu,.init}  # Podman images (CPU / GPU / one-time init)
+├── podman-compose.yml       # mcp_server, mcp_server_gpu, and init services
+└── run.sh                   # Convenience wrapper for compose workflows
+```
+
+## Development
+
+Dependency-light tests (the fetch-docs safety test, no server or models needed):
+
+```bash
+uv run --with pytest --with httpx --with tqdm \
+  python -m pytest mcp_server/tests/test_fetch_docs_safety.py -q
+```
+
+The full test suite under `mcp_server/tests/` needs the server dependencies:
+
+```bash
+uv venv                      # or use your existing environment
+uv pip install -r mcp_server/requirements.txt
+python -m pytest mcp_server/tests/ -q
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
 
 ## Acknowledgments
 
