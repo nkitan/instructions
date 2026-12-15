@@ -1,5 +1,18 @@
 private
 GEMINI.md
-llm-docs/disabled
-skill-docs/disabled
-skill-repos/disabled
+
+# Scraped documentation dumps (regenerate with fetch_docs.py)
+llm-docs/
+
+# Local nested clones of skill repositories
+skills-repos/
+
+# Runtime logs
+mcp_server/logs/*.log
+
+# Secrets / local credentials (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
